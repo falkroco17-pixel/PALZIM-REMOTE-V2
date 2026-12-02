@@ -13,26 +13,25 @@ button{background:#2678e8;color:white;font-weight:bold}
 </style>
 </head>
 <body>
-
 <h2>PALZIM CLIENT V2</h2>
 
 <div class="box">
 <h3>Perangkat Anak</h3>
 <p>Status: <b id="status">Belum terhubung</b></p>
-<p>Penghubungan memerlukan persetujuan orang tua.</p>
 </div>
 
 <div class="box">
-<h3>Hubungkan ke Orang Tua</h3>
-<input id="code" placeholder="Masukkan UID orang tua">
-<button onclick="connect()">AJUKAN PENGHUBUNGAN</button>
+<h3>Login Anak</h3>
+<input id="email" type="email" placeholder="Email anak">
+<input id="password" type="password" placeholder="Password akun anak">
+<button onclick="connect()">LOGIN & AJUKAN PENGHUBUNGAN</button>
 <p id="message"></p>
 </div>
 
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import {getAuth, signInAnonymously} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import {getDatabase, ref, set} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+import {getAuth,signInWithEmailAndPassword} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {getDatabase,ref,set} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyAwlgQIrxisSWhJn8mOyO-czBjsTo7pfHg",
@@ -45,36 +44,38 @@ const firebaseConfig = {
   measurementId: "G-S2M5FX9MPP"
 };
 
-const app = initializeApp(firebaseConfig);
-const auth = getAuth(app);
-const db = getDatabase(app);
+const app=initializeApp(firebaseConfig);
+const auth=getAuth(app);
+const db=getDatabase(app);
+const parentUid="CkorlfB3UWVzf3kZh9A0f7AeOKO2";
 
 async function connect(){
-  const msg = document.getElementById("message");
-  const parent = document.getElementById("code").value.trim();
+ const msg=document.getElementById("message");
+ const email=document.getElementById("email").value.trim();
+ const password=document.getElementById("password").value;
 
-  if(!parent){
-    msg.textContent = "Masukkan UID orang tua.";
-    return;
-  }
+ if(!email||!password){
+  msg.textContent="Isi email dan password anak.";
+  return;
+ }
 
-  try{
-    const user = await signInAnonymously(auth);
+ try{
+  const result=await signInWithEmailAndPassword(auth,email,password);
+  const childUid=result.user.uid;
 
-    await set(ref(db,"pairRequests/"+user.user.uid+"/request"),{
-      parentUid: parent,
-      status: "menunggu",
-      createdAt: Date.now()
-    });
+  await set(ref(db,"pairRequests/"+childUid+"/request"),{
+   parentUid:parentUid,
+   status:"menunggu",
+   createdAt:Date.now()
+  });
 
-    msg.textContent = "Permintaan terkirim. Tunggu persetujuan orang tua.";
-  }catch(e){
-    msg.textContent = "Gagal: " + e.message;
-  }
+  document.getElementById("status").textContent="Permintaan menunggu persetujuan";
+  msg.textContent="Permintaan berhasil dikirim.";
+ }catch(e){
+  msg.textContent="Gagal: "+e.message;
+ }
 }
-
-window.connect = connect;
+window.connect=connect;
 </script>
-
 </body>
 </html>
