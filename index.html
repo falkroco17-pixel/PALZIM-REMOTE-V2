@@ -1,1 +1,36 @@
-
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PALZIM REMOTE V2</title>
+<style>
+body{background:#101522;color:white;font-family:Arial;padding:20px}
+.box{background:#202a3b;padding:18px;border-radius:12px;margin-bottom:15px}
+input,button{width:100%;padding:13px;margin-top:10px;border:0;border-radius:8px;box-sizing:border-box}
+button{background:#2678e8;color:white;font-weight:bold}
+</style>
+</head>
+<body>
+<h2>PALZIM REMOTE V2</h2>
+<div class="box">
+<h3>Dashboard Orang Tua</h3>
+<p>Status: <b id="status">Belum terhubung</b></p>
+<p>Halaman ini adalah prototipe dashboard.</p>
+</div>
+<div class="box">
+<h3>Penghubungan Anak</h3>
+<input id="kode" placeholder="Masukkan kode pasangan">
+<button onclick="hubungkan()">HUBUNGKAN</button>
+<p id="pesan"></p>
+</div>
+<script>
+function hubungkan(){
+ const kode=document.getElementById("kode").value.trim();
+ document.getElementById("pesan").textContent=
+ kode ? "Kode diterima. Persetujuan anak masih diperlukan." :
+ "Masukkan kode pasangan dulu.";
+}
+</script>
+</body>
+</html>
