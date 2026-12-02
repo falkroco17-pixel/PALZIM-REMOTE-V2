@@ -1,1 +1,36 @@
-
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PALZIM CLIENT V2</title>
+<style>
+body{background:#101522;color:white;font-family:Arial;padding:20px}
+.box{background:#202a3b;padding:18px;border-radius:12px;margin-bottom:15px}
+h2{color:#55aaff}
+input,button{width:100%;padding:13px;margin-top:10px;border:0;border-radius:8px;box-sizing:border-box}
+button{background:#2678e8;color:white;font-weight:bold}
+</style>
+</head>
+<body>
+<h2>PALZIM CLIENT V2</h2>
+<div class="box">
+<h3>Perangkat Anak</h3>
+<p>Status: <b>Belum terhubung</b></p>
+<p>Penghubungan memerlukan persetujuan orang tua.</p>
+</div>
+<div class="box">
+<h3>Hubungkan ke Orang Tua</h3>
+<input id="code" placeholder="Masukkan kode pasangan">
+<button onclick="connect()">AJUKAN PENGHUBUNGAN</button>
+<p id="message"></p>
+</div>
+<script>
+function connect(){
+const code=document.getElementById("code").value.trim();
+document.getElementById("message").textContent=
+code ? "Kode diterima. Firebase belum dihubungkan." : "Masukkan kode pasangan dulu.";
+}
+</script>
+</body>
+</html>
