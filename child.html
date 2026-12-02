@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -12,11 +13,15 @@ button{background:#2678e8;color:white;font-weight:bold}
 </style>
 </head>
 <body>
+
 <h2>PALZIM CLIENT V2</h2>
+
 <div class="box">
 <h3>Perangkat Anak</h3>
 <p>Status: <b id="status">Belum terhubung</b></p>
+<p>Penghubungan memerlukan persetujuan orang tua.</p>
 </div>
+
 <div class="box">
 <h3>Hubungkan ke Orang Tua</h3>
 <input id="code" placeholder="Masukkan UID orang tua">
@@ -29,35 +34,47 @@ import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase
 import {getAuth, signInAnonymously} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import {getDatabase, ref, set} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
-const config={
-apiKey:"ISI_API_KEY",
-authDomain:"palzim-remote-v2.firebaseapp.com",
-databaseURL:"https://palzim-remote-v2-default-rtdb.asia-southeast1.firebasedatabase.app",
-projectId:"palzim-remote-v2",
-storageBucket:"palzim-remote-v2.firebasestorage.app",
-messagingSenderId:"1098487400300",
-appId:"1:1098487400300:web:f0f5a8d8c5a0dbe2fa1549"
+const firebaseConfig = {
+  apiKey: "AIzaSyAwlgQIrxisSWhJn8mOyO-czBjsTo7pfHg",
+  authDomain: "palzim-remote-v2.firebaseapp.com",
+  databaseURL: "https://palzim-remote-v2-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "palzim-remote-v2",
+  storageBucket: "palzim-remote-v2.firebasestorage.app",
+  messagingSenderId: "1098487400300",
+  appId: "1:1098487400300:web:f0f5a8d8c5a0dbe2fa1549",
+  measurementId: "G-S2M5FX9MPP"
 };
 
-const app=initializeApp(config);
-const auth=getAuth(app);
-const db=getDatabase(app);
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getDatabase(app);
 
 async function connect(){
- const msg=document.getElementById("message");
- const parent=document.getElementById("code").value.trim();
- if(!parent){msg.textContent="Masukkan UID orang tua.";return;}
- try{
-  const user=await signInAnonymously(auth);
-  await set(ref(db,"pairRequests/"+user.user.uid+"/request"),{
-   parentUid:parent,
-   status:"menunggu",
-   createdAt:Date.now()
-  });
-  msg.textContent="Permintaan terkirim. Tunggu persetujuan orang tua.";
- }catch(e){msg.textContent="Gagal: "+e.message;}
+  const msg = document.getElementById("message");
+  const parent = document.getElementById("code").value.trim();
+
+  if(!parent){
+    msg.textContent = "Masukkan UID orang tua.";
+    return;
+  }
+
+  try{
+    const user = await signInAnonymously(auth);
+
+    await set(ref(db,"pairRequests/"+user.user.uid+"/request"),{
+      parentUid: parent,
+      status: "menunggu",
+      createdAt: Date.now()
+    });
+
+    msg.textContent = "Permintaan terkirim. Tunggu persetujuan orang tua.";
+  }catch(e){
+    msg.textContent = "Gagal: " + e.message;
+  }
 }
-window.connect=connect;
+
+window.connect = connect;
 </script>
+
 </body>
 </html>
