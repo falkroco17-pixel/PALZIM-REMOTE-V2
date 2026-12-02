@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -9,28 +10,116 @@ body{background:#101522;color:white;font-family:Arial;padding:20px}
 .box{background:#202a3b;padding:18px;border-radius:12px;margin-bottom:15px}
 input,button{width:100%;padding:13px;margin-top:10px;border:0;border-radius:8px;box-sizing:border-box}
 button{background:#2678e8;color:white;font-weight:bold}
+.child{background:#303d52;padding:12px;border-radius:9px;margin-top:12px}
 </style>
 </head>
 <body>
 <h2>PALZIM REMOTE V2</h2>
+
 <div class="box">
 <h3>Dashboard Orang Tua</h3>
-<p>Status: <b id="status">Belum terhubung</b></p>
-<p>Halaman ini adalah prototipe dashboard.</p>
+<input id="email" type="email" placeholder="Email orang tua">
+<input id="password" type="password" placeholder="Password orang tua">
+<button onclick="login()">LOGIN ORANG TUA</button>
+<p id="message">Belum login</p>
 </div>
+
 <div class="box">
-<h3>Penghubungan Anak</h3>
-<input id="kode" placeholder="Masukkan kode pasangan">
-<button onclick="hubungkan()">HUBUNGKAN</button>
-<p id="pesan"></p>
+<h3>Permintaan Anak</h3>
+<div id="requests">Login untuk melihat permintaan.</div>
 </div>
-<script>
-function hubungkan(){
- const kode=document.getElementById("kode").value.trim();
- document.getElementById("pesan").textContent=
- kode ? "Kode diterima. Persetujuan anak masih diperlukan." :
- "Masukkan kode pasangan dulu.";
+
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getAuth,signInWithEmailAndPassword} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {getDatabase,ref,onValue,set} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyAwlgQIrxisSWhJn8mOyO-czBjsTo7pfHg",
+  authDomain: "palzim-remote-v2.firebaseapp.com",
+  databaseURL: "https://palzim-remote-v2-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "palzim-remote-v2",
+  storageBucket: "palzim-remote-v2.firebasestorage.app",
+  messagingSenderId: "1098487400300",
+  appId: "1:1098487400300:web:f0f5a8d8c5a0dbe2fa1549",
+  measurementId: "G-S2M5FX9MPP"
+};
+
+const app=initializeApp(firebaseConfig);
+const auth=getAuth(app);
+const db=getDatabase(app);
+const parentUid="CkorlfB3UWVzf3kZh9A0f7AeOKO2";
+
+async function login(){
+ const msg=document.getElementById("message");
+ try{
+  const result=await signInWithEmailAndPassword(
+   auth,
+   document.getElementById("email").value.trim(),
+   document.getElementById("password").value
+  );
+
+  if(result.user.uid!==parentUid){
+   await auth.signOut();
+   msg.textContent="Akun ini bukan akun orang tua PALZIM.";
+   return;
+  }
+
+  msg.textContent="Login berhasil.";
+  listenRequests();
+ }catch(e){
+  msg.textContent="Gagal: "+e.message;
+ }
 }
+
+function listenRequests(){
+ const area=document.getElementById("requests");
+ onValue(ref(db,"pairRequests"),snapshot=>{
+  area.innerHTML="";
+  const data=snapshot.val()||{};
+  let found=false;
+
+  Object.entries(data).forEach(([childUid,item])=>{
+   if(item.request &&
+      item.request.parentUid===parentUid &&
+      item.request.status==="menunggu"){
+    found=true;
+    const card=document.createElement("div");
+    card.className="child";
+
+    const title=document.createElement("p");
+    title.textContent="UID Anak: "+childUid;
+
+    const btn=document.createElement("button");
+    btn.textContent="SETUJUI PERMINTAAN";
+    btn.onclick=()=>approve(childUid,btn);
+
+    card.append(title,btn);
+    area.appendChild(card);
+   }
+  });
+
+  if(!found) area.textContent="Belum ada permintaan yang menunggu.";
+ },error=>{
+  area.textContent="Gagal membaca: "+error.message;
+ });
+}
+
+async function approve(childUid,btn){
+ btn.disabled=true;
+ try{
+  await set(ref(db,"pairRequests/"+childUid+"/approval"),{
+   status:"disetujui",
+   approvedAt:Date.now()
+  });
+  btn.textContent="DISETUJUI";
+ }catch(e){
+  btn.disabled=false;
+  alert("Gagal menyetujui: "+e.message);
+ }
+}
+
+window.login=login;
 </script>
 </body>
 </html>
