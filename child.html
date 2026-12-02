@@ -7,7 +7,6 @@
 <style>
 body{background:#101522;color:white;font-family:Arial;padding:20px}
 .box{background:#202a3b;padding:18px;border-radius:12px;margin-bottom:15px}
-h2{color:#55aaff}
 input,button{width:100%;padding:13px;margin-top:10px;border:0;border-radius:8px;box-sizing:border-box}
 button{background:#2678e8;color:white;font-weight:bold}
 </style>
@@ -16,21 +15,49 @@ button{background:#2678e8;color:white;font-weight:bold}
 <h2>PALZIM CLIENT V2</h2>
 <div class="box">
 <h3>Perangkat Anak</h3>
-<p>Status: <b>Belum terhubung</b></p>
-<p>Penghubungan memerlukan persetujuan orang tua.</p>
+<p>Status: <b id="status">Belum terhubung</b></p>
 </div>
 <div class="box">
 <h3>Hubungkan ke Orang Tua</h3>
-<input id="code" placeholder="Masukkan kode pasangan">
+<input id="code" placeholder="Masukkan UID orang tua">
 <button onclick="connect()">AJUKAN PENGHUBUNGAN</button>
 <p id="message"></p>
 </div>
-<script>
-function connect(){
-const code=document.getElementById("code").value.trim();
-document.getElementById("message").textContent=
-code ? "Kode diterima. Firebase belum dihubungkan." : "Masukkan kode pasangan dulu.";
+
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getAuth, signInAnonymously} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {getDatabase, ref, set} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+const config={
+apiKey:"ISI_API_KEY",
+authDomain:"palzim-remote-v2.firebaseapp.com",
+databaseURL:"https://palzim-remote-v2-default-rtdb.asia-southeast1.firebasedatabase.app",
+projectId:"palzim-remote-v2",
+storageBucket:"palzim-remote-v2.firebasestorage.app",
+messagingSenderId:"1098487400300",
+appId:"1:1098487400300:web:f0f5a8d8c5a0dbe2fa1549"
+};
+
+const app=initializeApp(config);
+const auth=getAuth(app);
+const db=getDatabase(app);
+
+async function connect(){
+ const msg=document.getElementById("message");
+ const parent=document.getElementById("code").value.trim();
+ if(!parent){msg.textContent="Masukkan UID orang tua.";return;}
+ try{
+  const user=await signInAnonymously(auth);
+  await set(ref(db,"pairRequests/"+user.user.uid+"/request"),{
+   parentUid:parent,
+   status:"menunggu",
+   createdAt:Date.now()
+  });
+  msg.textContent="Permintaan terkirim. Tunggu persetujuan orang tua.";
+ }catch(e){msg.textContent="Gagal: "+e.message;}
 }
+window.connect=connect;
 </script>
 </body>
 </html>
